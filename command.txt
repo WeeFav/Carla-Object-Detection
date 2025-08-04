@@ -1,0 +1,2 @@
+python test.py --ckpt pretrained/epoch_160.pth --pc_path pointpillars/dataset/demo_data/test/000002.bin --calib_path pointpillars/dataset/demo_data/test/000002.txt --img_path pointpillars/dataset/demo_data/test/000002.png
+python test.py --ckpt pretrained/epoch_160.pth --pc_path pointpillars/dataset/demo_data/val/000134.bin --calib_path pointpillars/dataset/demo_data/val/000134.txt --img_path pointpillars/dataset/demo_data/val/000134.png --gt_path pointpillars/dataset/demo_data/val/000134_gt.txt
