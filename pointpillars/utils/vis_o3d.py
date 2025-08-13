@@ -51,6 +51,10 @@ def vis_core(plys):
     vis = o3d.visualization.Visualizer()
     vis.create_window()
 
+    render_opt = vis.get_render_option()
+    render_opt.background_color = np.asarray([0, 0, 0])
+    render_opt.point_size = 1
+
     PAR = os.path.dirname(os.path.abspath(__file__))
     ctr = vis.get_view_control()
     param = o3d.io.read_pinhole_camera_parameters(os.path.join(PAR, 'viewpoint.json'))

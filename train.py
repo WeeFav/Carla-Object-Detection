@@ -3,6 +3,7 @@ import os
 import torch
 from tqdm import tqdm
 import pdb
+from datetime import datetime
 
 from pointpillars.utils import setup_seed
 from pointpillars.dataset import Kitti, get_dataloader
@@ -218,9 +219,9 @@ def main(args):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='Configuration Parameters')
-    parser.add_argument('--data_root', default='/mnt/ssd1/lifa_rdata/det/kitti', 
+    parser.add_argument('--data_root', default='C:/Users/marvi/Datasets/Object/kitti', 
                         help='your data root for kitti')
-    parser.add_argument('--saved_path', default='pillar_logs')
+    parser.add_argument('--saved_path', type=str, default=f'runs/{datetime.now().strftime("%m_%d_%H_%M")}')
     parser.add_argument('--batch_size', type=int, default=6)
     parser.add_argument('--num_workers', type=int, default=4)
     parser.add_argument('--nclasses', type=int, default=3)

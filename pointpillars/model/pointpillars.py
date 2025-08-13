@@ -175,9 +175,20 @@ class Neck(nn.Module):
         return: (bs, 384, 248, 216)
         '''
         outs = []
+        target_size = None
+
         for i in range(len(self.decoder_blocks)):
             xi = self.decoder_blocks[i](x[i]) # (bs, 128, 248, 216)
+            
+            if target_size is None:
+                target_size = xi.shape[2:]  # (H, W) of the first upsampled feature
+
+            # Resize if needed
+            if xi.shape[2:] != target_size:
+                xi = F.interpolate(xi, size=target_size, mode='bilinear', align_corners=False)
+            
             outs.append(xi)
+
         out = torch.cat(outs, dim=1)
         return out
 
@@ -243,10 +254,12 @@ class PointPillars(nn.Module):
         self.head = Head(in_channel=384, n_anchors=2*nclasses, n_classes=nclasses)
         
         # anchors
-        ranges = [[-70.4, -40.0, -0.6, 70.4, 40.0, -0.6],
-                  [-70.4, -40.0, -0.6, 70.4, 40.0, -0.6],
-                  [-70.4, -40.0, -1.78, 70.4, 40.0, -1.78]]
-        sizes = [[0.6, 0.8, 1.73], [0.6, 1.76, 1.73], [1.6, 3.9, 1.56]]
+        ranges = [[-70.4, -40.0, -1.78, 70.4, 40.0, -1.78],
+                  [-70.4, -40.0, -1.78, 70.4, 40.0, -1.78],
+                  [-70.4, -40.0, -0.6, 70.4, 40.0, -0.6]]
+        sizes = [[2.05345745, 4.85030859, 1.79081998], 
+                 [3.18005558, 8.87054562, 3.88051096],
+                 [0.82310085, 2.10169815, 1.59044227]]
         rotations=[0, 1.57]
         self.anchors_generator = Anchors(ranges=ranges, 
                                          sizes=sizes, 
@@ -254,9 +267,9 @@ class PointPillars(nn.Module):
         
         # train
         self.assigners = [
-            {'pos_iou_thr': 0.5, 'neg_iou_thr': 0.35, 'min_iou_thr': 0.35},
-            {'pos_iou_thr': 0.5, 'neg_iou_thr': 0.35, 'min_iou_thr': 0.35},
             {'pos_iou_thr': 0.6, 'neg_iou_thr': 0.45, 'min_iou_thr': 0.45},
+            {'pos_iou_thr': 0.6, 'neg_iou_thr': 0.45, 'min_iou_thr': 0.45},
+            {'pos_iou_thr': 0.5, 'neg_iou_thr': 0.35, 'min_iou_thr': 0.35},
         ]
 
         # val and test
@@ -402,7 +415,10 @@ class PointPillars(nn.Module):
         anchors = self.anchors_generator.get_multi_anchors(feature_map_size)
         batched_anchors = [anchors for _ in range(batch_size)]
 
+        ### after training, bbox_pred should match anchor, which is x, y, z, w, l, h, yaw
+        
         if mode == 'train':
+            batched_gt_bboxes = [gt_bboxes[:, [0, 1, 2, 4, 5, 3, 6]] for gt_bboxes in batched_gt_bboxes] # change from hwl to wlh to match anchor box
             anchor_target_dict = anchor_target(batched_anchors=batched_anchors, 
                                                batched_gt_bboxes=batched_gt_bboxes, 
                                                batched_gt_labels=batched_gt_labels, 

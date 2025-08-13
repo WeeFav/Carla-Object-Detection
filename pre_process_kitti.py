@@ -16,11 +16,16 @@ from pointpillars.utils import read_points, write_points, read_calib, read_label
 def create_data_info_pkl(data_root, data_type, prefix, label=True, db=False):
     sep = os.path.sep
     print(f"Processing {data_type} data..")
-    ids_file = os.path.join(CUR, 'pointpillars', 'dataset', 'ImageSets', f'{data_type}.txt')
+    ids_file = os.path.join(data_root, f'{data_type}.txt')
     with open(ids_file, 'r') as f:
         ids = [id.strip() for id in f.readlines()]
     
-    split = 'training' if label else 'testing'
+    if data_type == 'train':
+        split = 'training'
+    elif data_type == 'val':
+        split = 'validating'
+    else:
+        split = 'testing'
 
     kitti_infos_dict = {} # will be saved as kitti_infos_train.pkl
     if db:

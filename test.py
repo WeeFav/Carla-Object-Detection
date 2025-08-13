@@ -30,12 +30,11 @@ def point_range_filter(pts, point_range=[0, -39.68, -3, 69.12, 39.68, 1]):
 
 def main(args):
     CLASSES = {
-        'Pedestrian': 0, 
-        'Cyclist': 1, 
-        'Car': 2
+        'Cyclist': 0, 
+        'Car': 1
         }
     LABEL2CLASSES = {v:k for k, v in CLASSES.items()}
-    pcd_limit_range = np.array([0, -40, -3, 70.4, 40, 0.0], dtype=np.float32)
+    pcd_limit_range = np.array([-70.4, -40.0, -3, 70.4, 40.0, 1], dtype=np.float32)
 
     if not args.no_cuda:
         model = PointPillars(nclasses=len(CLASSES)).cuda()
@@ -72,6 +71,7 @@ def main(args):
         
         result_filter = model(batched_pts=[pc_torch], 
                               mode='test')[0]
+        
     if calib_info is not None and img is not None:
         tr_velo_to_cam = calib_info['Tr_velo_to_cam'].astype(np.float32)
         r0_rect = calib_info['R0_rect'].astype(np.float32)
