@@ -222,7 +222,7 @@ if __name__ == '__main__':
     parser.add_argument('--data_root', default='C:/Users/marvi/Datasets/Object/kitti', 
                         help='your data root for kitti')
     parser.add_argument('--saved_path', type=str, default=f'runs/{datetime.now().strftime("%m_%d_%H_%M")}')
-    parser.add_argument('--batch_size', type=int, default=6)
+    parser.add_argument('--batch_size', type=int, default=4)
     parser.add_argument('--num_workers', type=int, default=4)
     parser.add_argument('--nclasses', type=int, default=3)
     parser.add_argument('--init_lr', type=float, default=0.00025)

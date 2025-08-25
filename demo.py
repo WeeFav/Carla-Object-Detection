@@ -30,9 +30,11 @@ def point_range_filter(pts, point_range=[0, -39.68, -3, 69.12, 39.68, 1]):
 
 def main(args):
     CLASSES = {
-        'Cyclist': 0, 
-        'Car': 1
+        'Car': 0,
+        'Large': 1,
+        'Motorcycle': 2 
     }
+    
     pcd_limit_range = np.array([-70.4, -40.0, -3, 70.4, 40.0, 1], dtype=np.float32)
 
     model = PointPillars(nclasses=len(CLASSES)).cuda()
@@ -54,7 +56,9 @@ def main(args):
         
     # result_filter = keep_bbox_from_lidar_range(result_filter, pcd_limit_range)
     lidar_bboxes = result_filter['lidar_bboxes']
-    lidar_bboxes[:, ]
+    lidar_bboxes = lidar_bboxes[:, [0, 1, 2, 5, 3, 4, 6]] # wlh -> hwl
+    # lidar_bboxes[:, 6] = -lidar_bboxes[:, 6] # ??? have better result
+    
     labels, scores = result_filter['labels'], result_filter['scores']
 
 
@@ -71,7 +75,7 @@ def main(args):
     
     pred_gt_lidar_bboxes = np.concatenate([lidar_bboxes, gt_lidar_bboxes], axis=0)
     pred_gt_labels = np.concatenate([labels, gt_labels])
-    vis_pc(pc, gt_lidar_bboxes, labels=gt_labels)
+    vis_pc(pc, pred_gt_lidar_bboxes, labels=pred_gt_labels)
 
 
 
